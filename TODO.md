@@ -305,6 +305,14 @@ The code is split by purpose: `src/` ships the game, `tools/` builds and release
 - [x] **One experiment log:** `lab/LOG.md`, a short entry per experiment (question, setup, result, decision), so TODO
       keeps only open work.
 
+## Clincher (unfinished)
+
+- [ ] **Finish Clincher**, a Minimax that stops at the first forced win and spends what that saves on a fixed count of
+      positions. On prototype evidence it beats Minimax from mid-game positions (55.7%, 20 pairs won outright and none
+      lost) at equal time, and ties it in the rating harness's openings, where 50% is proved to be the ceiling for any
+      bot, for about a quarter of the time. Everything needed, including the steps to finish, is in
+      [lab/clincher/README.md](lab/clincher/README.md).
+
 ## Speed
 
 `npm run speed` times the engine and every bot on 300 fixed positions and checks every bot still plays the same moves
