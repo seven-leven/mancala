@@ -4,6 +4,8 @@ What's next, in order, and what was decided. Each version below is a release and
 [GitHub milestone](https://github.com/seven-leven/mancala/milestones), with an issue per item; work them top to bottom.
 Done items stay ticked for a release or two, then go.
 
+A review of the whole repository (November 2026), grouped by when to act on it, is in [REVIEW.md](REVIEW.md).
+
 ## Roadmap
 
 | Milestone                                                                          | Goal                                                | Done when                                                      |
