@@ -6,6 +6,22 @@ are when the work was done (or, for older entries, the release that carried it).
 
 A new bot's numbers come from `npm run eval -- <bot>`, whose report card goes in [results/](results/).
 
+## 2026-12-25 · The gaps in the solved map, filled by winning chains
+
+- **Question:** the full solver spent 200 million positions on each of 11 boards without saying who wins. Is there a
+  better approach than a bigger budget?
+- **Setup:** a chain of free turns that ends the game is a proof on its own, since the opponent never moves. So search
+  only the mover's free turns, keeping the most promising positions after each (a beam search,
+  [solve/chains.ts](solve/chains.ts)). Where no chain wins at once, look for a first turn with a winning chain against
+  every reply. Then start the full solver from the margin the chain proved, not from nothing.
+- **Result:** **the first player wins all 11.** Ten fall to a single chain, most found in under a second. 10×6 is the
+  odd one out: its chains die after two moves, but opening with pit 2 leaves 8 replies, each losing to a chain. All 100
+  boards now have a proved winner. Started from those margins, the solver also got four exact scores: 9×3 (+46), 9×4
+  (+66), 8×5 (+74) and 10×4 (+72). That makes 79 boards exact; the other 21 have a winner and a least margin.
+- **Checked:** every line is saved in [results/winning-chains.json](results/winning-chains.json) and replayed by the
+  tests, and once by separate code written from the rules alone.
+- **Decision:** kept, as `node lab/solve/prove.ts`. `npm run solve` now starts from whatever is already proved.
+
 ## 2026-10-23 · Every bot, looked at for speed
 
 - **Question:** where can each bot that costs anything be made faster, still without changing a move? Is pruning the

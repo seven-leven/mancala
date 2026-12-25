@@ -5,6 +5,10 @@ release has a section here; work since the last one sits under _Unreleased_.
 
 ## Unreleased
 
+- **Every board on the solved map now has a proved winner.** The first player wins the 11 that were unknown: ten by a
+  chain of free turns that ends the game before the reply (`lab/solve/chains.ts`), 10×6 by an opening with a winning
+  chain against each of its 8 replies. Four more scores are exact, 79 of 100 in all. The lines are in
+  lab/results/winning-chains.json, replayed by the tests.
 - **Faster bots, every move the same.** `npm run speed` times the engine and every bot on 300 fixed positions and checks
   each still plays the same moves. With it: no move lists made in hot loops and a next-slot table per player in the
   engine (Planner about 40% faster, DFS and DFS v2 about 15%, Minimax and Grandmaster about 8%, the engine about 5%),

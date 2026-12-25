@@ -35,12 +35,12 @@
     class="muted small"
     x="28"
     y="78"
-  >Each square: the first player's share of all the seeds when both sides play perfectly. Hatched: too big to solve exactly in</text>
+  >Each square: the first player's share of all the seeds when both sides play perfectly. Hatched: the winner is proved,</text>
   <text
     class="muted small"
     x="28"
     y="94"
-  >the budget, so the range it was narrowed to and, where proved, who wins. Standard rules otherwise. Thick lines: the winner changes.</text>
+  >but the exact score only to within the range shown. Standard rules otherwise. Thick lines: the winner changes.</text>
   <defs>
     <pattern id="h" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
       <line class="hatch" x1="0" y1="0" x2="0" y2="6" />
@@ -271,16 +271,17 @@
   <rect x="540" y="508" width="64" height="64" fill="#ad534b" />
   <text class="pct light" x="572" y="541" text-anchor="middle">95%</text>
   <text class="sub light" x="572" y="556" text-anchor="middle">+58</text>
-  <rect x="540" y="444" width="64" height="64" fill="#aa4d44" />
-  <rect x="540" y="444" width="64" height="64" fill="url(#h)" opacity="0.8" />
-  <text class="sub light" x="572" y="475" text-anchor="middle">96–100%</text>
-  <text class="sub light" x="572" y="489" text-anchor="middle">1st wins</text>
-  <rect x="540" y="380" width="64" height="64" fill="#f6f4ef" />
+  <rect x="540" y="444" width="64" height="64" fill="#ac5148" />
+  <text class="pct light" x="572" y="477" text-anchor="middle">96%</text>
+  <text class="sub light" x="572" y="492" text-anchor="middle">+74</text>
+  <rect x="540" y="380" width="64" height="64" fill="#aa4c43" />
   <rect x="540" y="380" width="64" height="64" fill="url(#h)" opacity="0.8" />
-  <text class="sub muted" x="572" y="416" text-anchor="middle">unknown</text>
-  <rect x="540" y="316" width="64" height="64" fill="#f6f4ef" />
+  <text class="sub light" x="572" y="411" text-anchor="middle">97–100%</text>
+  <text class="sub light" x="572" y="425" text-anchor="middle">1st wins</text>
+  <rect x="540" y="316" width="64" height="64" fill="#a94b42" />
   <rect x="540" y="316" width="64" height="64" fill="url(#h)" opacity="0.8" />
-  <text class="sub muted" x="572" y="352" text-anchor="middle">unknown</text>
+  <text class="sub light" x="572" y="347" text-anchor="middle">97–100%</text>
+  <text class="sub light" x="572" y="361" text-anchor="middle">1st wins</text>
   <rect x="540" y="252" width="64" height="64" fill="#a94b42" />
   <rect x="540" y="252" width="64" height="64" fill="url(#h)" opacity="0.8" />
   <text class="sub light" x="572" y="283" text-anchor="middle">98–100%</text>
@@ -289,29 +290,30 @@
   <rect x="540" y="188" width="64" height="64" fill="url(#h)" opacity="0.8" />
   <text class="sub light" x="572" y="219" text-anchor="middle">98–100%</text>
   <text class="sub light" x="572" y="233" text-anchor="middle">1st wins</text>
-  <rect x="540" y="124" width="64" height="64" fill="#f6f4ef" />
+  <rect x="540" y="124" width="64" height="64" fill="#a94a41" />
   <rect x="540" y="124" width="64" height="64" fill="url(#h)" opacity="0.8" />
-  <text class="sub muted" x="572" y="160" text-anchor="middle">unknown</text>
+  <text class="sub light" x="572" y="155" text-anchor="middle">98–100%</text>
+  <text class="sub light" x="572" y="169" text-anchor="middle">1st wins</text>
   <rect x="604" y="700" width="64" height="64" fill="#c2827a" />
   <text class="pct" x="636" y="733" text-anchor="middle">78%</text>
   <text class="sub muted" x="636" y="748" text-anchor="middle">+10</text>
   <rect x="604" y="636" width="64" height="64" fill="#ca938b" />
   <text class="pct" x="636" y="669" text-anchor="middle">72%</text>
   <text class="sub muted" x="636" y="684" text-anchor="middle">+16</text>
-  <rect x="604" y="572" width="64" height="64" fill="#c17f78" />
-  <rect x="604" y="572" width="64" height="64" fill="url(#h)" opacity="0.8" />
-  <text class="sub" x="636" y="603" text-anchor="middle">57–100%</text>
-  <text class="sub muted" x="636" y="617" text-anchor="middle">1st wins</text>
-  <rect x="604" y="508" width="64" height="64" fill="#bb736a" />
-  <rect x="604" y="508" width="64" height="64" fill="url(#h)" opacity="0.8" />
-  <text class="sub light" x="636" y="539" text-anchor="middle">67–100%</text>
-  <text class="sub light" x="636" y="553" text-anchor="middle">1st wins</text>
-  <rect x="604" y="444" width="64" height="64" fill="#f6f4ef" />
+  <rect x="604" y="572" width="64" height="64" fill="#b05a52" />
+  <text class="pct light" x="636" y="605" text-anchor="middle">93%</text>
+  <text class="sub light" x="636" y="620" text-anchor="middle">+46</text>
+  <rect x="604" y="508" width="64" height="64" fill="#ad5249" />
+  <text class="pct light" x="636" y="541" text-anchor="middle">96%</text>
+  <text class="sub light" x="636" y="556" text-anchor="middle">+66</text>
+  <rect x="604" y="444" width="64" height="64" fill="#aa4c43" />
   <rect x="604" y="444" width="64" height="64" fill="url(#h)" opacity="0.8" />
-  <text class="sub muted" x="636" y="480" text-anchor="middle">unknown</text>
-  <rect x="604" y="380" width="64" height="64" fill="#f6f4ef" />
+  <text class="sub light" x="636" y="475" text-anchor="middle">97–100%</text>
+  <text class="sub light" x="636" y="489" text-anchor="middle">1st wins</text>
+  <rect x="604" y="380" width="64" height="64" fill="#aa4b42" />
   <rect x="604" y="380" width="64" height="64" fill="url(#h)" opacity="0.8" />
-  <text class="sub muted" x="636" y="416" text-anchor="middle">unknown</text>
+  <text class="sub light" x="636" y="411" text-anchor="middle">97–100%</text>
+  <text class="sub light" x="636" y="425" text-anchor="middle">1st wins</text>
   <rect x="604" y="316" width="64" height="64" fill="#a94b42" />
   <rect x="604" y="316" width="64" height="64" fill="url(#h)" opacity="0.8" />
   <text class="sub light" x="636" y="347" text-anchor="middle">98–100%</text>
@@ -334,28 +336,33 @@
   <rect x="668" y="636" width="64" height="64" fill="#cd9992" />
   <text class="pct" x="700" y="669" text-anchor="middle">70%</text>
   <text class="sub muted" x="700" y="684" text-anchor="middle">+16</text>
-  <rect x="668" y="572" width="64" height="64" fill="#f6f4ef" />
+  <rect x="668" y="572" width="64" height="64" fill="#b86c64" />
   <rect x="668" y="572" width="64" height="64" fill="url(#h)" opacity="0.8" />
-  <text class="sub muted" x="700" y="608" text-anchor="middle">unknown</text>
-  <rect x="668" y="508" width="64" height="64" fill="#f6f4ef" />
-  <rect x="668" y="508" width="64" height="64" fill="url(#h)" opacity="0.8" />
-  <text class="sub muted" x="700" y="544" text-anchor="middle">unknown</text>
-  <rect x="668" y="444" width="64" height="64" fill="#f6f4ef" />
+  <text class="sub light" x="700" y="603" text-anchor="middle">72–100%</text>
+  <text class="sub light" x="700" y="617" text-anchor="middle">1st wins</text>
+  <rect x="668" y="508" width="64" height="64" fill="#ae544c" />
+  <text class="pct light" x="700" y="541" text-anchor="middle">95%</text>
+  <text class="sub light" x="700" y="556" text-anchor="middle">+72</text>
+  <rect x="668" y="444" width="64" height="64" fill="#aa4d44" />
   <rect x="668" y="444" width="64" height="64" fill="url(#h)" opacity="0.8" />
-  <text class="sub muted" x="700" y="480" text-anchor="middle">unknown</text>
-  <rect x="668" y="380" width="64" height="64" fill="#f6f4ef" />
+  <text class="sub light" x="700" y="475" text-anchor="middle">96–100%</text>
+  <text class="sub light" x="700" y="489" text-anchor="middle">1st wins</text>
+  <rect x="668" y="380" width="64" height="64" fill="#af5850" />
   <rect x="668" y="380" width="64" height="64" fill="url(#h)" opacity="0.8" />
-  <text class="sub muted" x="700" y="416" text-anchor="middle">unknown</text>
-  <rect x="668" y="316" width="64" height="64" fill="#f6f4ef" />
+  <text class="sub light" x="700" y="411" text-anchor="middle">87–100%</text>
+  <text class="sub light" x="700" y="425" text-anchor="middle">1st wins</text>
+  <rect x="668" y="316" width="64" height="64" fill="#aa4b43" />
   <rect x="668" y="316" width="64" height="64" fill="url(#h)" opacity="0.8" />
-  <text class="sub muted" x="700" y="352" text-anchor="middle">unknown</text>
+  <text class="sub light" x="700" y="347" text-anchor="middle">97–100%</text>
+  <text class="sub light" x="700" y="361" text-anchor="middle">1st wins</text>
   <rect x="668" y="252" width="64" height="64" fill="#a94b42" />
   <rect x="668" y="252" width="64" height="64" fill="url(#h)" opacity="0.8" />
   <text class="sub light" x="700" y="283" text-anchor="middle">98–100%</text>
   <text class="sub light" x="700" y="297" text-anchor="middle">1st wins</text>
-  <rect x="668" y="188" width="64" height="64" fill="#f6f4ef" />
+  <rect x="668" y="188" width="64" height="64" fill="#aa4b42" />
   <rect x="668" y="188" width="64" height="64" fill="url(#h)" opacity="0.8" />
-  <text class="sub muted" x="700" y="224" text-anchor="middle">unknown</text>
+  <text class="sub light" x="700" y="219" text-anchor="middle">97–100%</text>
+  <text class="sub light" x="700" y="233" text-anchor="middle">1st wins</text>
   <rect x="668" y="124" width="64" height="64" fill="#a94b42" />
   <rect x="668" y="124" width="64" height="64" fill="url(#h)" opacity="0.8" />
   <text class="sub light" x="700" y="155" text-anchor="middle">98–100%</text>
@@ -438,13 +445,13 @@
   <text class="muted small" x="764" y="486">small number: the winning</text>
   <text class="muted small" x="764" y="502">margin in seeds</text>
   <rect class="" x="764" y="520" width="28" height="22" rx="0" fill="url(#h)" />
-  <text class="small" x="802" y="535">too big to solve</text>
-  <text class="muted small" x="764" y="558">exactly: the range proved</text>
+  <text class="small" x="802" y="535">score not exact</text>
+  <text class="muted small" x="764" y="558">yet: the range proved</text>
   <rect class="std" x="766" y="574" width="24" height="18" rx="0" />
   <text class="small" x="802" y="587">the standard game</text>
   <text
     class="muted small"
     x="28"
     y="860"
-  >75 of 100 boards solved exactly, 89 with the winner proved, by lab/solve/grid.ts (alpha-beta, every position remembered; checked against the game's own engine).</text>
+  >79 of 100 boards solved exactly, 100 with the winner proved, by lab/solve/ (winning chains, then alpha-beta; checked against the game's own engine).</text>
 </svg>

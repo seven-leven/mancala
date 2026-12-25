@@ -404,9 +404,12 @@ export class Solver {
   }
 }
 
-/** MTD(f): yes/no questions close in on the value, the first "does the mover win?". */
-export function mtd(total: number, test: (beta: number) => number): { lo: number; hi: number } {
-  let lo = -total, hi = total, g = 1;
+/**
+ * MTD(f): yes/no questions close in on the value, the first "does the mover win?", or, when a lower
+ * bound `from` is already proved, "is there anything better than that?".
+ */
+export function mtd(total: number, test: (beta: number) => number, from = -total): { lo: number; hi: number } {
+  let lo = from, hi = total, g = from > -total ? from : 1;
   try {
     while (lo < hi) {
       const beta = g === lo ? g + 1 : g;

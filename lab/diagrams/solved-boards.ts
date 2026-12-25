@@ -53,13 +53,13 @@ export const solvedBoards: Diagram = {
       text(
         M,
         M + 50,
-        "Each square: the first player's share of all the seeds when both sides play perfectly. Hatched: too big to solve exactly in",
+        "Each square: the first player's share of all the seeds when both sides play perfectly. Hatched: the winner is proved,",
         "muted small",
       ),
       text(
         M,
         M + 66,
-        "the budget, so the range it was narrowed to and, where proved, who wins. Standard rules otherwise. Thick lines: the winner changes.",
+        "but the exact score only to within the range shown. Standard rules otherwise. Thick lines: the winner changes.",
         "muted small",
       ),
       '  <defs><pattern id="h" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">' +
@@ -134,8 +134,8 @@ export const solvedBoards: Diagram = {
       text(lx, ly + 362, "small number: the winning", "muted small"),
       text(lx, ly + 378, "margin in seeds", "muted small"),
       rect(lx, ly + 396, 28, 22, "", 0, ' fill="url(#h)"'),
-      text(lx + 38, ly + 411, "too big to solve", "small"),
-      text(lx, ly + 434, "exactly: the range proved", "muted small"),
+      text(lx + 38, ly + 411, "score not exact", "small"),
+      text(lx, ly + 434, "yet: the range proved", "muted small"),
       rect(lx + 2, ly + 450, 24, 18, "std", 0),
       text(lx + 38, ly + 463, "the standard game", "small"),
     );
@@ -145,7 +145,7 @@ export const solvedBoards: Diagram = {
       text(
         M,
         H - 24,
-        `${solved} of 100 boards solved exactly, ${proved} with the winner proved, by lab/solve/grid.ts (alpha-beta, every position remembered; checked against the game's own engine).`,
+        `${solved} of 100 boards solved exactly, ${proved} with the winner proved, by lab/solve/ (winning chains, then alpha-beta; checked against the game's own engine).`,
         "muted small",
       ),
     );

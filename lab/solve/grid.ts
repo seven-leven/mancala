@@ -54,7 +54,10 @@ const started = performance.now();
 for (const [pits, seeds] of queue) {
   const t = performance.now();
   const file = save ? `data/solve/memo/${pits}x${seeds}.bin` : undefined;
-  const r = await solveParallel(newBoard(pits, seeds), { budget, workers, bits, file });
+  // Start from the bound already proved, by an earlier run or a winning chain (prove.ts).
+  const known = cells.find((x) => x.pits === pits && x.seeds === seeds)?.lo ?? -Infinity;
+  const from = known > -2 * pits * seeds ? known : undefined;
+  const r = await solveParallel(newBoard(pits, seeds), { budget, workers, bits, file, from });
   const c: Cell = { pits, seeds, ...r, budget, ms: Math.round(performance.now() - t) };
   const old = cells.findIndex((x) => x.pits === pits && x.seeds === seeds);
   // A rerun never loses ground: keep the tighter of the two results' bounds.
