@@ -1,0 +1,80 @@
+diff --git a/src/bots/search/minimax.ts b/src/bots/search/minimax.ts
+index aab601d..836da58 100644
+--- a/src/bots/search/minimax.ts
++++ b/src/bots/search/minimax.ts
+@@ -42,6 +42,18 @@ export interface SearchOptions {
+    * default) scores the position at the limit as it stands.
+    */
+   quiescence?: number;
++  /**
++   * With `depth`: keep searching deeper than `depth` until this many positions have been searched
++   * (a count, not a clock, so the same on every machine). A deeper pass the count cuts short is
++   * dropped. Easy positions are searched far deeper for it; hard ones still get `depth`.
++   */
++  nodes?: number;
++  /**
++   * A win is enough: stop at the first move found to win by force, instead of looking for the one
++   * that wins by most. About a third of the positions searched: most of Minimax's time goes on the
++   * margin of games it has already won.
++   */
++  winIsEnough?: boolean;
+ }
+ 
+ export interface SearchResult {
+@@ -193,6 +205,8 @@ export function search(
+     aim = "win",
+     score = evaluate,
+     quiescence = 0,
++    nodes: budget,
++    winIsEnough = false,
+   }: SearchOptions = {},
+ ): SearchResult {
+   const me = root.current;
+@@ -203,7 +217,10 @@ export function search(
+   if (moves.length === 1) return { move: moves[0], score: value(root), depth: 0, nodes: 1 };
+ 
+   const deadline = depth === undefined ? performance.now() + timeMs : Infinity;
+-  const maxDepth = depth ?? 64;
++  // With a count of positions to spend, `depth` is only the least it searches.
++  const sure = depth ?? 64;
++  const maxDepth = budget === undefined ? sure : 64;
++  let limit = Infinity;
+   let nodes = 0;
+   // A new generation: the table starts empty for this search.
+   generation++;
+@@ -257,7 +274,7 @@ export function search(
+   // A free turn doesn't use up depth (the same player simply moves again), so the search follows
+   // chains of free turns, which decide this game, up to FREE_TURN_EXTENSIONS extra plies.
+   const alphabeta = (s: GameState, d: number, ext: number, alpha: number, beta: number, ply: number): number => {
+-    if (++nodes % 2048 === 0 && performance.now() > deadline) throw new OutOfTime();
++    if (++nodes > limit || (nodes % 2048 === 0 && performance.now() > deadline)) throw new OutOfTime();
+     if (s.gameOver) return value(s);
+     if (d === 0) return quiescence ? quiet(s, quiescence, alpha, beta, ply) : value(s);
+ 
+@@ -331,6 +348,11 @@ export function search(
+   const first = level(0);
+   let order = Array.from({ length: children(root, 0) }, (_, c) => first.moves[first.order[c]]);
+   for (let d = 1; d <= maxDepth; d++) {
++    // Past the depth it always reaches, it stops once the count is spent.
++    if (d > sure) {
++      limit = budget!;
++      if (nodes >= limit) break;
++    }
+     try {
+       let bestMove = order[0];
+       let bestScore = -Infinity;
+@@ -347,11 +369,13 @@ export function search(
+           extend ? d : d - 1,
+           extensions - (extend ? 1 : 0),
+           scoreAll ? -Infinity : alpha,
+-          Infinity,
++          winIsEnough ? WIN : Infinity,
+           1,
+         );
+         scores.set(move, v);
+         if (v > bestScore) [bestMove, bestScore] = [move, v];
++        // A forced win: with winIsEnough, the other moves aren't searched for a bigger one.
++        if (winIsEnough && v >= WIN) break;
+         alpha = Math.max(alpha, v);
+       }
+       result = { move: bestMove, score: bestScore, depth: d, nodes, scores: scoreAll ? scores : undefined };

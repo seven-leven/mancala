@@ -6,6 +6,72 @@ are when the work was done (or, for older entries, the release that carried it).
 
 A new bot's numbers come from `npm run eval -- <bot>`, whose report card goes in [results/](results/).
 
+## 2026-12-25 · The gaps in the solved map, filled by winning chains
+
+- **Question:** the full solver spent 200 million positions on each of 11 boards without saying who wins. Is there a
+  better approach than a bigger budget?
+- **Setup:** a chain of free turns that ends the game is a proof on its own, since the opponent never moves. So search
+  only the mover's free turns, keeping the most promising positions after each (a beam search,
+  [solve/chains.ts](solve/chains.ts)). Where no chain wins at once, look for a first turn with a winning chain against
+  every reply. Then start the full solver from the margin the chain proved, not from nothing.
+- **Result:** **the first player wins all 11.** Ten fall to a single chain, most found in under a second. 10×6 is the
+  odd one out: its chains die after two moves, but opening with pit 2 leaves 8 replies, each losing to a chain. All 100
+  boards now have a proved winner. Started from those margins, the solver also got four exact scores: 9×3 (+46), 9×4
+  (+66), 8×5 (+74) and 10×4 (+72). That makes 79 boards exact; the other 21 have a winner and a least margin.
+- **Checked:** every line is saved in [results/winning-chains.json](results/winning-chains.json) and replayed by the
+  tests, and once by separate code written from the rules alone.
+- **Decision:** kept, as `node lab/solve/prove.ts`. `npm run solve` now starts from whatever is already proved.
+
+## 2026-10-23 · Every bot, looked at for speed
+
+- **Question:** where can each bot that costs anything be made faster, still without changing a move? Is pruning the
+  nets after training worth it?
+- **Setup:** every bot's time a move (`npm run speed`), CPU profiles of the costly ones, counts of positions scored and
+  of repeats, the nets' hidden units' activity over 400,000 positions the bots score.
+- **Result:** the nets' inputs copied a position per leaf: fixed, Wise about 12% and Learned pushover about 10% faster.
+  DFS v2 and Wise searched their root in pit order; searching the likeliest move first (ties still to the lower pit)
+  scores 9.5% fewer positions. Repeats are only 1–2%, so no score cache; reply ordering saved 0.3%; aspiration windows
+  in Minimax changed 36 of 600 decisions and searched more. Wise's net has no dead units; the loser's has one unused,
+  about 3% of it.
+- **Decision:** kept the nets' inputs and the root ordering, every move the same. Pruning the nets isn't worth it; a
+  smaller net retrained and re-rated could be, as a learned-bot experiment.
+
+## 2026-10-23 · Byte-array boards everywhere, and vectorised sowing
+
+- **Question:** would a custom board type (bytes, not a plain array) or vectorised sowing make the engine faster?
+- **Setup:** every board made a `Uint8Array` (the game's, the bots', the speed harness's), timed against plain arrays
+  with `npm run speed`, alternating twice. Sowing measured over 3,000 random games.
+- **Result:** a tie: the engine 6.42–6.46M turns a second against 6.24–6.37M, Minimax 7.5 against 7.7 ms a move, the
+  rest the same within 2%, every move the same. A turn sows 3.1 times and drops 15.8 seeds (hands: median 4, mean 5.1,
+  15 or more 4% of the time).
+- **Decision:** boards stay plain arrays (V8 already packs them as integers). Vectorised sowing only makes sense inside
+  a WebAssembly search, which stays parked.
+
+## 2026-10-23 · The rest of the speed list
+
+- **Question:** do the open items in TODO's Speed list pay, still without changing a move?
+- **Setup:** CPU profiles of Minimax (600 decisions) and Monte Carlo (200), each item built and checked move for move,
+  then `npm run speed` against a baseline recorded first.
+- **Result:** Minimax's time is the engine 40%, generating moves 24%, the search 22%, hashing 4.8%, the table 4.6%. Keys
+  updated move by move could save at most that 4.8%, and a relay move changes most slots anyway: not built. Checking
+  children's remembered bounds first found 0.1% fewer positions and was slower overall: dropped. Bounds from forced
+  results would change Minimax's moves (it scores the depth limit by evaluation, not outcome): moved to v2.4. Monte
+  Carlo's tree is 1.6% of its time, so no flat tree; its playout loop, tidied, is about 9% faster.
+- **Decision:** kept the Monte Carlo loop; every bot plays the same moves. The engine itself is already lean: what's
+  left in it is the work of sowing.
+
+## 2026-10-23 · Engine and bot speed-ups
+
+- **Question:** where does the time go, and what can be made faster without changing a single move?
+- **Setup:** `npm run speed` (new): the engine's turns a second, and every bot's time and moves on 300 fixed positions,
+  checked against a recorded baseline; `npm run bench` for Minimax; CPU profiles.
+- **Result:** the engine was already lean (about 110 ns a turn); Minimax's time is a third the engine, a third its own
+  search and hashing, a fifth generating moves. Kept, every bot playing the same moves: no move lists made in hot loops,
+  and a next-slot table per player (Planner about 40% faster, DFS and DFS v2 about 15%, Monte Carlo about 10%, the
+  engine about 5%). Dropped: byte arrays for the bots' boards (10–25% slower, as `turn()` then sees two kinds of board)
+  and the remembered move searched on its own first (no gain).
+- **Decision:** kept what helped; the rest is in TODO.md, Speed.
+
 ## 2026-10-23 · Quiescence search (#13)
 
 - **Question:** does searching past the depth limit, through captures and free turns until the board is quiet, fix the

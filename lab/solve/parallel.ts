@@ -17,6 +17,8 @@ export interface ParallelOptions {
   bits?: number;
   /** A file to load the memo from (if it exists), and to save it to if the board stays unsolved. */
   file?: string;
+  /** A margin already proved for the player to move (chains.ts), to start from. */
+  from?: number;
 }
 
 type Question = { beta: number; generation: number };
@@ -26,7 +28,7 @@ type Answer = { generation: number; g?: number; budget?: true; aborted?: true };
 const header = (n: number, total: number, bits: number) => Uint32Array.of(0x6d656d6f, 1, n, total, bits);
 
 export async function solveParallel(start: Board, opts: ParallelOptions = {}): Promise<Solved> {
-  const { budget = Infinity, workers = 2, bits = 22, file } = opts;
+  const { budget = Infinity, workers = 2, bits = 22, file, from } = opts;
   const rules = rulesFor(start.n, start.pits.reduce((a, b) => a + b, 0));
   const memo = new Memo(bits, true);
   const head = header(start.n, rules.total, bits);
@@ -61,7 +63,7 @@ export async function solveParallel(start: Board, opts: ParallelOptions = {}): P
       }
     });
   // MTD(f), as in solver.ts, but each question goes to the workers.
-  let lo = -rules.total, hi = rules.total, g = 1;
+  let lo = from ?? -rules.total, hi = rules.total, g = from ?? 1;
   while (lo < hi) {
     const beta = g === lo ? g + 1 : g;
     const a = await ask(beta);

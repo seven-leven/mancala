@@ -1,5 +1,5 @@
 /** Players that follow their own free turns as far as they go (and, for DFS v2, the opponent's in answer). */
-import { FREE_TURN, score, validMoves } from "../../game/engine.ts";
+import { FREE_TURN, pitsOf, score, validMoves } from "../../game/engine.ts";
 import type { GameState, Player } from "../../game/types.ts";
 import type { Bot } from "../contracts.ts";
 import { evaluate } from "../judges/evaluate.ts";
@@ -35,7 +35,10 @@ export class DfsBot implements Bot {
     const flags = playOn(after, state, move);
     if (!(flags & FREE_TURN) || depth + 1 >= this.maxDepth) return score(after, me);
     let best = score(after, me);
-    for (const next of validMoves(after)) best = Math.max(best, this.chain(after, next, depth + 1, me));
+    // The mover's pits with seeds, in validMoves' order, without making the list.
+    for (const next of pitsOf(after.current)) {
+      if (after.pits[next] > 0) best = Math.max(best, this.chain(after, next, depth + 1, me));
+    }
     return best;
   }
 }
@@ -62,13 +65,26 @@ export class DfsReplyBot implements Bot {
 
   choose(state: GameState): number | null {
     const me = state.current;
-    let best: number | null = null;
+    const moves = validMoves(state);
+    // Search the likeliest best move first (by the store it leaves `me`, free turns ahead): a good
+    // score to beat early cuts every later move's search short sooner. The choice stays exactly as
+    // in pit order: the highest score wins, and of equal scores the lower pit, as before.
+    const after = this.boards.at(0, state), store = me === 1 ? 14 : 15;
+    const guess = moves.map((m) => {
+      const free = (playOn(after, state, m) & FREE_TURN) !== 0;
+      return (free ? 1000 : 0) + after.pits[store];
+    });
+    const order = moves.map((_, k) => k).sort((a, b) => guess[b] - guess[a] || a - b);
+    let best = -1;
     let alpha = -Infinity;
-    for (const move of validMoves(state)) {
-      const s = this.chain(state, move, 0, 0, me, alpha, Infinity);
-      if (s > alpha) [best, alpha] = [move, s];
+    for (const k of order) {
+      // A move earlier in pit order than the best so far wins a tie, so it's searched with the
+      // bound lowered a hair: an equal score then comes back exact, not as a bound.
+      const floor = best >= 0 && k < best ? alpha - 1e-9 : alpha;
+      const s = this.chain(state, moves[k], 0, 0, me, floor, Infinity);
+      if (s > alpha || (s === alpha && k < best)) [best, alpha] = [k, s];
     }
-    return best;
+    return best >= 0 ? moves[best] : null;
   }
 
   /**
@@ -89,10 +105,14 @@ export class DfsReplyBot implements Bot {
     if (after.current === me) {
       // `me`'s own chain comes before any answer, where nothing bounds it from above (beta is
       // Infinity), so only the opponent's moves can be cut short.
-      for (const m of validMoves(after)) alpha = Math.max(alpha, this.chain(after, m, ply + 1, next, me, alpha, beta));
+      for (const m of pitsOf(me)) {
+        if (after.pits[m] > 0) alpha = Math.max(alpha, this.chain(after, m, ply + 1, next, me, alpha, beta));
+      }
       return alpha;
     }
-    for (const m of validMoves(after)) {
+    // The opponent's pits with seeds, in validMoves' order, without making the list.
+    for (const m of pitsOf(after.current)) {
+      if (after.pits[m] === 0) continue;
       beta = Math.min(beta, this.chain(after, m, ply + 1, next, me, alpha, beta));
       if (alpha >= beta) break;
     }

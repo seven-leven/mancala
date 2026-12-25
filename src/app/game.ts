@@ -5,11 +5,11 @@
  */
 import { BOTS, type Seat } from "../bots/bots.ts";
 import { askBot } from "../bots/client.ts";
-import { newGame, playTurn, score, validMoves, winnerOf } from "../game/engine.ts";
+import { newGame, other, playTurn, score, validMoves, winnerOf } from "../game/engine.ts";
 import type { GameState, Player, TurnEvent, TurnResult } from "../game/types.ts";
 import { BoardView, pitNumber } from "../ui/board.ts";
 import { sound } from "../ui/sound.ts";
-import { recordGame, type SavedGame } from "./history.ts";
+import { humanSide, isStandard, recordGame, type SavedGame } from "./history.ts";
 import { DROP_MS, type Settings } from "./settings.ts";
 
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -61,6 +61,8 @@ export class Game {
   /** Who sat where when this game began, and anything that keeps it from being rated. */
   private seatsAtStart: Settings["seats"] = { 1: "human", 2: "human" };
   private unrated: string | null = null;
+  /** The person has played a move of their own in this game (a bot moving first doesn't count). */
+  private personMoved = false;
   /** Called with each finished game once it's saved (to update the stats). */
   onGameSaved: (game: SavedGame) => void = () => {};
 
@@ -99,7 +101,19 @@ export class Game {
 
   // --- Commands --------------------------------------------------------------------------
 
+  /**
+   * Whether this is a rated game under way: one person against a bot, under the standard rules,
+   * nothing yet keeping it from being rated, and the person has played a move. Leaving it counts
+   * as a loss, so start() records it before beginning the next.
+   */
+  get ratedInProgress(): boolean {
+    return this.personMoved && !this.state.gameOver && !this.replaying && this.unrated === null &&
+      humanSide(this.settings.seats) !== null && isStandard(this.settings.rules);
+  }
+
   start(): void {
+    // A rated game left unfinished is saved as a loss now; its rating line is shown once the next begins.
+    const left = this.ratedInProgress ? this.saveGame(true) : null;
     this.gen++;
     this.busy =
       this.thinking =
@@ -109,15 +123,19 @@ export class Game {
     const { first, rules } = this.settings;
     this.state = this.opening = first === "random" ? newGame(rules) : newGame(rules, Number(first) as Player);
     this.moves = [];
+    this.personMoved = false;
     this.seatsAtStart = { ...this.settings.seats };
-    this.unrated = null;
+    // Going first decides a lot (pit 1 wins by force), so only a drawn first player is rated.
+    this.unrated = first === "random" ? null : "who goes first was chosen in Settings";
     this.undoStack = [];
     this.log = [];
     this.board.hint(null);
     this.board.sowingFrom(null);
     this.render();
     const opener = this.name(this.state.current);
-    this.say(opener === "You" ? "You go first." : `${opener} goes first.`);
+    const goes = opener === "You" ? "You go first." : `${opener} goes first.`;
+    this.say(left ? `You left a rated game, so it counts as a loss. ${goes}` : goes);
+    if (left) this.onGameSaved(left);
     void this.advance();
   }
 
@@ -126,6 +144,7 @@ export class Game {
     if (this.busy || this.replaying || !this.isHumanTurn() || !validMoves(this.state).includes(pit)) return;
     this.undoStack.push({ state: this.state, logLength: this.log.length, moveCount: this.moves.length });
     this.skip = false;
+    this.personMoved = true;
     const gen = this.gen;
     await this.play(pit, gen);
     if (gen !== this.gen) return;
@@ -305,15 +324,21 @@ export class Game {
   }
 
   private save(): void {
-    const game = recordGame({
+    this.onGameSaved(this.saveGame());
+  }
+
+  /** Saves this game: finished, or `left` unfinished by the person, which counts as their loss. */
+  private saveGame(left = false): SavedGame {
+    const human = humanSide(this.settings.seats)!;
+    return recordGame({
       seats: { ...this.settings.seats },
       rules: this.settings.rules,
       first: this.opening.current,
       score: [score(this.state, 1), score(this.state, 2)],
-      winner: winnerOf(this.state),
+      winner: left ? other(human) : winnerOf(this.state),
       moves: [...this.moves],
+      ...(left ? { left: true as const } : {}),
     }, this.unrated);
-    this.onGameSaved(game);
   }
 
   private result(): string {

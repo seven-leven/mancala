@@ -5,8 +5,13 @@
  * ratings that was), so adding or retuning bots later never rewrites past results. The player's
  * rating is replayed from the saved games in order.
  *
- * A game counts toward the rating ("rated") only if it was one person against one bot, played to
- * the end under the standard rules, with no Undo or Hint and no change of opponent midway.
+ * A game counts toward the rating ("rated") only if it was one person against one bot, under the
+ * standard rules, with who goes first drawn at random, and no Undo or Hint and no change of
+ * opponent midway. It's played to the end, or left unfinished: a rated game the person leaves
+ * (a new game, another opponent, other rules) counts as a loss, so a losing game can't be dodged.
+ *
+ * Only the last MAX_GAMES games are kept. What the older ones added up to (the rating, the record
+ * against each bot) is kept as a baseline, so trimming never changes the rating.
  */
 import { type BotId, BOTS, DORMANT, type DormantId, isBotId, isDormantId, type Seat } from "../bots/bots.ts";
 import { RATINGS, RATINGS_VERSION } from "../bots/ratings.ts";
@@ -14,6 +19,7 @@ import { DEFAULT_RULES, type Player, type Rules } from "../game/types.ts";
 import { formatGame } from "../game/notation.ts";
 
 const KEY = "mancala.history.v1";
+const BASE_KEY = "mancala.history.base.v1";
 const MAX_GAMES = 500;
 export const START_RATING = 1000;
 const K = 32;
@@ -34,7 +40,36 @@ export interface SavedGame {
   rated: boolean;
   /** Why it isn't rated, when it isn't. */
   unratedBecause?: string;
+  /** The person left it unfinished: it counts as a loss (`winner` is the bot). */
+  left?: true;
 }
+
+type Record3 = { w: number; l: number; d: number };
+
+/** What the games trimmed from the history added up to, and the last of them (`until`). */
+export interface Baseline {
+  rating: number;
+  rated: number;
+  played: number;
+  vs: Partial<Record<string, Record3>>;
+  until: string;
+}
+export const EMPTY_BASE: Baseline = { rating: START_RATING, rated: 0, played: 0, vs: {}, until: "" };
+
+export function loadBase(): Baseline {
+  try {
+    const base = JSON.parse(localStorage.getItem(BASE_KEY) ?? "null");
+    return base && typeof base.rating === "number" ? base : EMPTY_BASE;
+  } catch {
+    return EMPTY_BASE;
+  }
+}
+
+const saveBase = (base: Baseline) => {
+  try {
+    localStorage.setItem(BASE_KEY, JSON.stringify(base));
+  } catch { /* storage unavailable: the baseline lasts this visit */ }
+};
 
 export function loadGames(): SavedGame[] {
   try {
@@ -46,8 +81,21 @@ export function loadGames(): SavedGame[] {
 }
 
 function saveGames(games: SavedGame[]): void {
+  if (games.length > MAX_GAMES) {
+    // Fold the games about to be dropped into the baseline first, so the rating stays the same.
+    const dropped = games.slice(0, games.length - MAX_GAMES);
+    const r = replay(dropped, loadBase());
+    saveBase({
+      rating: r.rating,
+      rated: r.rated,
+      played: r.played,
+      vs: Object.fromEntries(r.vs),
+      until: dropped.at(-1)!.at,
+    });
+    games = games.slice(-MAX_GAMES);
+  }
   try {
-    localStorage.setItem(KEY, JSON.stringify(games.slice(-MAX_GAMES)));
+    localStorage.setItem(KEY, JSON.stringify(games));
   } catch { /* storage full or unavailable: history lasts this visit */ }
 }
 
@@ -66,7 +114,7 @@ export function gamesToMgn(games: SavedGame[]): string {
           Date: g.at.slice(0, 10).replaceAll("-", "."),
           P1: String(g.seats[1]),
           P2: String(g.seats[2]),
-          Rated: g.rated ? "yes" : `no (${g.unratedBecause ?? "unrated"})`,
+          Rated: g.rated ? (g.left ? "yes (left unfinished: a loss)" : "yes") : `no (${g.unratedBecause ?? "unrated"})`,
         },
         rules: g.rules,
         first: g.first,
@@ -77,8 +125,9 @@ export function gamesToMgn(games: SavedGame[]): string {
   return out.join("\n");
 }
 
-/** The saved games as a file's contents, for a backup. */
-export const exportGames = (): string => JSON.stringify({ app: "mancala", version: 1, games: loadGames() }, null, 1);
+/** The saved games as a file's contents, for a backup, with the baseline of any games trimmed. */
+export const exportGames = (): string =>
+  JSON.stringify({ app: "mancala", version: 1, games: loadGames(), base: loadBase() }, null, 1);
 
 const looksLikeGame = (g: unknown): g is SavedGame => {
   const x = g as SavedGame;
@@ -88,15 +137,18 @@ const looksLikeGame = (g: unknown): g is SavedGame => {
 
 /**
  * Merges games from a backup into the saved ones (a game already saved isn't added twice) and
- * returns how many were new. Throws if the file isn't a Mancala backup.
+ * returns how many were new. Throws if the file isn't a Mancala backup. A backup's baseline is
+ * taken when this browser has none; games from before the baseline are already counted in it.
  */
 export function importGames(text: string): number {
   const data = JSON.parse(text);
   const incoming: unknown[] = Array.isArray(data) ? data : data?.games;
   if (!Array.isArray(incoming)) throw new Error("not a Mancala backup");
+  if (loadBase().played === 0 && typeof data?.base?.rating === "number" && data.base.played > 0) saveBase(data.base);
+  const until = loadBase().until;
   const games = loadGames();
   const seen = new Set(games.map((g) => g.at));
-  const fresh = incoming.filter(looksLikeGame).filter((g) => !seen.has(g.at));
+  const fresh = incoming.filter(looksLikeGame).filter((g) => !seen.has(g.at) && g.at > until);
   saveGames([...games, ...fresh].sort((a, b) => a.at.localeCompare(b.at)));
   return fresh.length;
 }
@@ -104,10 +156,11 @@ export function importGames(text: string): number {
 export function clearGames(): void {
   try {
     localStorage.removeItem(KEY);
+    localStorage.removeItem(BASE_KEY);
   } catch { /* nothing to clear */ }
 }
 
-const isStandard = (r: Rules) =>
+export const isStandard = (r: Rules) =>
   r.seeds === DEFAULT_RULES.seeds && r.capture === DEFAULT_RULES.capture && r.clinch === DEFAULT_RULES.clinch;
 
 /** The side a lone human played, or null if both or neither sides were people. */
@@ -159,11 +212,22 @@ export interface PlayerStats {
   change: Map<number, number>;
 }
 
-/** Replays the saved games to get the player's rating and record. */
-export function playerStats(games: SavedGame[]): PlayerStats {
-  let rating = START_RATING;
+/**
+ * Replays the saved games, from the baseline of any trimmed before them, to get the player's
+ * rating and record.
+ */
+export function playerStats(games: SavedGame[], base: Baseline = loadBase()): PlayerStats {
+  const r = replay(games, base);
+  return { ...r, rating: Math.round(r.rating) };
+}
+
+/** The replay itself, with the rating unrounded (as the baseline keeps it). */
+function replay(games: SavedGame[], base: Baseline): PlayerStats {
+  let rating = base.rating;
   const trend: number[] = [];
-  const vs = new Map<BotId | DormantId, { w: number; l: number; d: number }>();
+  const vs = new Map<BotId | DormantId, Record3>(
+    Object.entries(base.vs).map(([bot, rec]) => [bot as BotId, { ...rec! }]),
+  );
   const change = new Map<number, number>();
   games.forEach((g, i) => {
     const me = humanSide(g.seats);
@@ -185,7 +249,7 @@ export function playerStats(games: SavedGame[]): PlayerStats {
     change.set(i, delta);
     trend.push(rating);
   });
-  return { rating: Math.round(rating), trend, rated: trend.length, played: games.length, vs, change };
+  return { rating, trend, rated: base.rated + trend.length, played: base.played + games.length, vs, change };
 }
 
 /** "Hard bot" style name for a seat in the history. Saved games may name a bot made dormant since. */

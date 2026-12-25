@@ -175,7 +175,21 @@ settingsDialog.addEventListener("close", () => {
 const rulesDialog = $<HTMLDialogElement>("rules");
 const showRules = () => rulesDialog.open || rulesDialog.showModal();
 $("openRules").addEventListener("click", showRules);
-$("newGame").addEventListener("click", () => game.start());
+/**
+ * New game, from the button or N. Mid-way through a rated game that would count it as a loss, so
+ * the first press only says so; a second press within a few seconds starts the new game.
+ */
+let confirmUntil = 0;
+const startNewGame = () => {
+  if (game.ratedInProgress && performance.now() > confirmUntil) {
+    confirmUntil = performance.now() + 4000;
+    $("toast").textContent = "A new game now counts this one as a loss. Press New game again to start it.";
+    return;
+  }
+  confirmUntil = 0;
+  game.start();
+};
+$("newGame").addEventListener("click", startNewGame);
 $("undo").addEventListener("click", () => game.undo());
 $("hint").addEventListener("click", () => void game.hint());
 $("skip").addEventListener("click", () => game.skipAhead());
@@ -246,7 +260,7 @@ document.addEventListener("keydown", (e) => {
   if ((e.target as HTMLElement).closest("input, select, textarea, [role=listbox]")) return;
   const key = e.key.toLowerCase();
   if (/^[1-7]$/.test(key)) game.playKey(Number(key));
-  else if (key === "n") game.start();
+  else if (key === "n") startNewGame();
   else if (key === "u") game.undo();
   else if (key === "h") void game.hint();
   else if (key === "s") game.skipAhead();

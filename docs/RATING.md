@@ -274,9 +274,12 @@ If it lands on top of another bot instead, see [BOTS.md](BOTS.md#dormant-bots).
 
 Players have an Elo too, worked out in the browser from their saved games (`src/app/history.ts`). Everyone starts at
 1000, level with Random, and each rated game moves it by up to 32 points (K = 32) against the bot's rating. A game is
-rated when it's one person against one bot, played to the end under the standard rules, with no Undo or Hint and no
-change of opponent. Each saved game keeps the bot's rating from the day it was played, so a re-rating never rewrites
-anyone's history.
+rated when it's one person against one bot under the standard rules, with who goes first drawn at random (pit 1 wins by
+force, so a chosen seat isn't rated), and with no Undo or Hint and no change of opponent. A rated game left unfinished
+(a new game, another opponent, other rules) counts as a loss, so a losing game can't be dodged; New game asks first.
+Each saved game keeps the bot's rating from the day it was played, so a re-rating never rewrites anyone's history. Only
+the last 500 games are kept, and what the older ones added up to is kept with them, so trimming never changes the
+rating.
 
 ## The ladder over time
 

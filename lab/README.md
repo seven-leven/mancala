@@ -7,7 +7,7 @@ result and the decision. What an experiment found goes in the [CHANGELOG](../CHA
 | Path                          | What                                                                                                    | Run                        |
 | ----------------------------- | ------------------------------------------------------------------------------------------------------- | -------------------------- |
 | [learn/](learn/train.ts)      | The learned bots: training data, training, and reading the nets back as formulas and rules              | `node lab/learn/<file>.ts` |
-| [solve/](solve/solver.ts)     | The game solved on small boards, on several cores, across the 10×10 grid of board sizes                 | `npm run solve`            |
+| [solve/](solve/solver.ts)     | The game solved on small boards, on several cores, across the 10×10 grid; wins proved by a chain        | `npm run solve`            |
 | [diagrams/](diagrams/main.ts) | The charts and diagrams in docs/images/ (all but the ladder and the sheets)                             | `npm run diagrams`         |
 | [results/](results/)          | Small results worth keeping: the solved boards (so the heat map can be redrawn), and bots' report cards |                            |
 

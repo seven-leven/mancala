@@ -3,6 +3,29 @@
 Versions are `MAJOR.MINOR.PATCH`, set by hand in `package.json`, and the live game shows the version in its footer. Each
 release has a section here; work since the last one sits under _Unreleased_.
 
+## Unreleased
+
+- **Your rating, fixed three ways:**
+  - **It no longer resets after 500 games.** Only the last 500 games are kept, but what the older ones added up to is
+    now kept with them, and travels with a backup, so trimming never changes the rating.
+  - **A rated game left unfinished counts as a loss.** Starting a new game, changing opponent or changing the rules
+    midway used to drop a losing game without a trace. New game and `N` ask first: press again to confirm.
+  - **Only games with a random first player are rated.** Going first decides a lot (pit 1 wins by force), so a seat
+    chosen in Settings makes the game unrated, and "Your games" says why.
+- **Every board on the solved map now has a proved winner.** The first player wins the 11 that were unknown: ten by a
+  chain of free turns that ends the game before the reply (`lab/solve/chains.ts`), 10×6 by an opening with a winning
+  chain against each of its 8 replies. Four more scores are exact, 79 of 100 in all. The lines are in
+  lab/results/winning-chains.json, replayed by the tests.
+- **Faster bots, every move the same.** `npm run speed` times the engine and every bot on 300 fixed positions and checks
+  each still plays the same moves. With it: no move lists made in hot loops and a next-slot table per player in the
+  engine (Planner about 40% faster, DFS and DFS v2 about 15%, Minimax and Grandmaster about 8%, the engine about 5%),
+  and Monte Carlo's playout loop tidied (about 9% faster). Measured and not kept, since none paid: keys updated move by
+  move in Minimax (hashing is under 5% of its time), checking children's remembered bounds first (0.1% fewer positions,
+  slower overall), and a flat tree for Monte Carlo (its tree is under 2% of its time). lab/LOG.md has the numbers.
+- **The learned bots and DFS v2 faster, every move the same.** The nets' inputs are read without copying the position
+  (Wise about 12% faster, Learned pushover about 10%), and DFS v2 and Wise search their likeliest move first, which
+  scores 9.5% fewer positions (DFS v2 about 6% faster); ties still go to the lower pit, as before.
+
 ## v2.7.0 · 2026-10-23
 
 - **The game solved on small boards** (`lab/solve/`): exact best play for 1–10 pits a side and 1–10 seeds a pit, with

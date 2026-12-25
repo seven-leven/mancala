@@ -4,6 +4,8 @@ What's next, in order, and what was decided. Each version below is a release and
 [GitHub milestone](https://github.com/seven-leven/mancala/milestones), with an issue per item; work them top to bottom.
 Done items stay ticked for a release or two, then go.
 
+A review of the whole repository (November 2026), grouped by when to act on it, is in [REVIEW.md](REVIEW.md).
+
 ## Roadmap
 
 | Milestone                                                                          | Goal                                                | Done when                                                      |
@@ -304,6 +306,58 @@ The code is split by purpose: `src/` ships the game, `tools/` builds and release
       against its neighbours, written as a report card to `lab/results/<bot>.md`.
 - [x] **One experiment log:** `lab/LOG.md`, a short entry per experiment (question, setup, result, decision), so TODO
       keeps only open work.
+
+## Clincher (unfinished)
+
+- [ ] **Finish Clincher**, a Minimax that stops at the first forced win and spends what that saves on a fixed count of
+      positions. On prototype evidence it beats Minimax from mid-game positions (55.7%, 20 pairs won outright and none
+      lost) at equal time, and ties it in the rating harness's openings, where 50% is proved to be the ceiling for any
+      bot, for about a quarter of the time. Everything needed, including the steps to finish, is in
+      [lab/clincher/README.md](lab/clincher/README.md).
+
+## Speed
+
+`npm run speed` times the engine and every bot on 300 fixed positions and checks every bot still plays the same moves
+(`-- --record` first). Keep a speed-up only if it's faster and the moves are the same. Done so far (2026-10-23): no move
+lists made in hot loops (Monte Carlo's playouts, the chain bots, the scoring pieces), and a next-slot table per player
+that skips the opponent's store. Planner about 40% faster, DFS and DFS v2 about 15%, Monte Carlo about 10% (then 9%
+more), the engine about 5%, Minimax and Grandmaster about 8%. Tried and dropped: byte arrays for the bots' boards
+(10–25% slower: `turn()` then sees two kinds of board) and the remembered move searched before the rest (no gain).
+
+- [x] **Keys updated as moves are played** in Minimax: not built. Profiled, hashing is 4.8% of Minimax's time, and a
+      move with relays changes most of the 16 slots, so updating a key from its parent's costs about as much as hashing.
+      (The solver can, because it has its own move code that updates the key seed by seed.)
+- [x] **Children's remembered bounds before searching them** (enhanced transposition cutoffs): tried, the same moves,
+      but only 0.1% fewer positions, and hashing every child made Minimax slower overall. Dropped.
+- [ ] **Store bounds for forced results** in Minimax: moved to v2.4's strength work. Minimax scores positions at its
+      depth limit with the evaluation, not the true outcome, so pruning by "this game is certainly lost" would change
+      its moves; it belongs with a change to the evaluation, measured by rating, not in a same-moves speed-up.
+- [x] **Monte Carlo's tree**: profiled, the tree is 1.6% of its time and the garbage collector 2.1%, so flat arrays
+      weren't built. What it does spend time on, random playouts and the engine, got a tidier loop instead (the clock
+      read only when there's a time limit, no function made per playout): about 9% faster, the same moves.
+- [x] **The nets' inputs** (Wise, Learned pushover): `encodeFor` copied the whole position to flip whose turn it was,
+      and `encode` made an array a call. Both gone: about 10–12% faster, the same moves.
+- [x] **DFS v2 and Wise: the likeliest move first.** Their root searched pits in order, so the first move's lines were
+      never cut short. Now the move that leaves the fullest store (free turns first) goes first, and ties are still
+      decided by pit order (a move earlier than the best is searched with its bound lowered a hair, so a tie comes back
+      exact). 9.5% fewer positions scored, the same moves. Ordering the opponent's replies (free turns first) saved
+      0.3%, and the bot's own scorer as the guess 1% more: neither kept.
+- [x] **Aspiration windows** in Minimax: tried, and dropped. 36 of 600 decisions changed and it searched more, not less:
+      the table doesn't record how many free-turn extensions were left, so another order of passes reuses its entries
+      differently.
+- [x] **Pruning the nets**: measured over 400,000 positions the bots score. Wise's net has no dead units (the least used
+      is on 3% of the time); the loser's net has one never seen on, worth about 3% of that net and not provably exact.
+      Not done. A narrower net retrained from scratch could be faster, but it plays differently: that's an experiment
+      for "A learned bot", with a rating.
+- [ ] **The pushovers** (1.2–4.4 ms a move): a search that wants to lose can't prune. A time or node cap, as Pushover's
+      depth 3 did, if they ever matter.
+- [x] **One kind of board everywhere**: tried as a trial (every board a `Uint8Array`, the game's too, so `turn()` sees
+      one kind), and it ties plain arrays: the engine, Minimax, Grandmaster and Monte Carlo all within 2%, the noise
+      between runs, every move the same. V8 already keeps a short array of small whole numbers as packed integers, so a
+      board is effectively typed already. Not kept: it would touch saved games, the UI and the notation for nothing.
+- [ ] **Vectorised sowing** (a 16-byte board, one SIMD add a sowing): only inside a WebAssembly search (see Parked). A
+      turn sows about 3 times, 5 seeds a hand (median 4; a full lap 4% of the time), so in plain JS a precomputed add
+      wouldn't beat the short loop, and relays are sequential.
 
 ## Interface
 
